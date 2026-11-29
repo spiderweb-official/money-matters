@@ -24,6 +24,20 @@ nse:
   refresh-cron: "0 0 7 * * *"
 
 # ---------------------------------------------------------------------------
+# BSE (Bombay Stock Exchange) data integration configuration
+# Bound to com.spiderweb.money_matters.bse.config.BseProperties
+# ---------------------------------------------------------------------------
+bse:
+  # BSE India homepage base URL used for fallback session cookies
+  base-url: https://www.bseindia.com
+  # Direct link to active equity securities JSON endpoint
+  api-url: https://api.bseindia.com/BseIndiaAPI/api/ListofScripData/w?Group=&Scripcode=&segment=Equity&status=Active
+  # Browser-like User-Agent to avoid Akamai CDN blocks
+  user-agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+  # Cron expression for scheduled daily cache refresh (default: every day at 07:15 AM IST)
+  refresh-cron: "0 15 7 * * *"
+
+# ---------------------------------------------------------------------------
 # Springdoc OpenAPI / Swagger UI configuration
 # ---------------------------------------------------------------------------
 springdoc:

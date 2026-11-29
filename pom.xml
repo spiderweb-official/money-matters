@@ -25,6 +25,7 @@
 		<java.version>25</java.version>
 		<springdoc.version>3.2.0</springdoc.version>
 		<opencsv.version>5.9</opencsv.version>
+		<conscrypt.version>2.5.2</conscrypt.version>
 	</properties>
 
 	<dependencyManagement>
@@ -48,6 +49,11 @@
 				<groupId>com.opencsv</groupId>
 				<artifactId>opencsv</artifactId>
 				<version>${opencsv.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.conscrypt</groupId>
+				<artifactId>conscrypt-openjdk-uber</artifactId>
+				<version>${conscrypt.version}</version>
 			</dependency>
 		</dependencies>
 	</dependencyManagement>
