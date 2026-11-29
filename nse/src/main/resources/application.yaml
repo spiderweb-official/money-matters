@@ -3,7 +3,7 @@ spring:
     name: money-matters
 
 # NSE (National Stock Exchange) data integration configuration.
-# These values are bound to com.spiderweb.nse.config.NseProperties.
+# These values are bound to com.spiderweb.money_matters.nse.config.NseProperties.
 nse:
   # NSE homepage used for the session cookie warm-up handshake.
   base-url: https://www.nseindia.com

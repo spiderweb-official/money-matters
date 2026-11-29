@@ -1,8 +1,8 @@
 package com.spiderweb.money_matters.nse.client;
 
 import com.spiderweb.money_matters.nse.config.NseProperties;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
@@ -27,11 +27,16 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @Component
-@RequiredArgsConstructor
 public class NseHttpClient {
 
     private final NseProperties properties;
     private final RestClient restClient;
+
+    public NseHttpClient(NseProperties properties,
+                         @Qualifier("nseRestClient") RestClient restClient) {
+        this.properties = properties;
+        this.restClient = restClient;
+    }
 
     public String fetchEquityCsv() {
         log.info("Fetching EQUITY_L.csv directly from: {}", properties.getCsvUrl());
@@ -66,7 +71,6 @@ public class NseHttpClient {
                 .header(HttpHeaders.USER_AGENT, properties.getUserAgent())
                 .header(HttpHeaders.ACCEPT, "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8")
                 .header(HttpHeaders.ACCEPT_LANGUAGE, "en-US,en;q=0.9")
-                .header(HttpHeaders.ACCEPT_ENCODING, "gzip, deflate, br")
                 .retrieve()
                 .toBodilessEntity();
 

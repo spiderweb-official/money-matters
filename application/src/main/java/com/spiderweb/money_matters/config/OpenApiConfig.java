@@ -1,4 +1,4 @@
-package com.spiderweb.money_matters.nse.config;
+package com.spiderweb.money_matters.config;
 
 import io.swagger.v3.oas.models.ExternalDocumentation;
 import io.swagger.v3.oas.models.OpenAPI;
@@ -6,7 +6,6 @@ import io.swagger.v3.oas.models.info.Contact;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.info.License;
 import io.swagger.v3.oas.models.servers.Server;
-import org.springdoc.core.models.GroupedOpenApi;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -17,25 +16,25 @@ import java.util.List;
  * Global OpenAPI (Swagger) configuration for the Money Matters application.
  *
  * <p>
- * Registers:
- * <ul>
- *   <li>Top-level {@link OpenAPI} metadata — title, description, version, contact, license, servers.</li>
- *   <li>A {@link GroupedOpenApi} for each logical module so Swagger UI shows separate API groups.</li>
- * </ul>
+ * Registers the top-level {@link OpenAPI} descriptor — title, description, version,
+ * contact, license, and server URLs — shared across all module API groups.
+ * </p>
+ *
+ * <p>
+ * Module-specific {@code GroupedOpenApi} beans (e.g., NSE, BSE) are defined in their
+ * respective module configuration classes.
+ * </p>
  *
  * <p>
  * Swagger UI: {@code http://localhost:<port>/swagger-ui.html}<br>
  * Raw OpenAPI JSON: {@code http://localhost:<port>/v3/api-docs}
+ * </p>
  */
 @Configuration
 public class OpenApiConfig {
 
     @Value("${server.port:8080}")
     private String serverPort;
-
-    // -------------------------------------------------------------------------
-    // Global API info
-    // -------------------------------------------------------------------------
 
     /**
      * Top-level OpenAPI descriptor shared across all module groups.
@@ -67,7 +66,7 @@ public class OpenApiConfig {
                         .contact(new Contact()
                                 .name("SpiderWeb")
                                 .email("support@spiderweb.com")
-                                .url("https://github.com/dineshkumarmoorthi19/money-matters"))
+                                .url("https://github.com/spiderweb-official/money-matters"))
                         .license(new License()
                                 .name("MIT License")
                                 .url("https://opensource.org/licenses/MIT")))
@@ -77,28 +76,7 @@ public class OpenApiConfig {
                                 .description("Local development server")))
                 .externalDocs(new ExternalDocumentation()
                         .description("Project README")
-                        .url("https://github.com/dineshkumarmoorthi19/money-matters#readme"));
-    }
-
-    // -------------------------------------------------------------------------
-    // Module-level API groups
-    // -------------------------------------------------------------------------
-
-    /**
-     * OpenAPI group for the NSE (National Stock Exchange) module.
-     *
-     * <p>
-     * Groups all endpoints under the {@code /nse/**} path prefix and tagged with {@code NSE}.
-     * Visible in Swagger UI via the top-right group selector.
-     * </p>
-     */
-    @Bean
-    public GroupedOpenApi nseApiGroup() {
-        return GroupedOpenApi.builder()
-                .group("nse")
-                .displayName("NSE — National Stock Exchange")
-                .pathsToMatch("/nse/**")
-                .build();
+                        .url("https://github.com/spiderweb-official/money-matters#readme"));
     }
 
 }

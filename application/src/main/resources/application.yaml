@@ -2,9 +2,16 @@ spring:
   application:
     name: money-matters
 
+server:
+  # Enable HTTP response compression for large JSON payloads (e.g. NSE listed companies ~1 MB).
+  compression:
+    enabled: true
+    mime-types: application/json,text/plain,text/html
+    min-response-size: 2048
+
 # ---------------------------------------------------------------------------
 # NSE (National Stock Exchange) data integration configuration
-# Bound to com.spiderweb.nse.config.NseProperties
+# Bound to com.spiderweb.money_matters.nse.config.NseProperties
 # ---------------------------------------------------------------------------
 nse:
   # NSE homepage used for session cookie warm-up fallback

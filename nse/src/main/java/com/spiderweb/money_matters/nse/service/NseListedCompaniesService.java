@@ -3,9 +3,10 @@ package com.spiderweb.money_matters.nse.service;
 import com.opencsv.bean.CsvToBeanBuilder;
 import com.spiderweb.money_matters.nse.client.NseHttpClient;
 import com.spiderweb.money_matters.nse.model.ListedCompany;
-import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
@@ -13,6 +14,8 @@ import java.io.StringReader;
 import java.time.Instant;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
@@ -21,7 +24,8 @@ import java.util.concurrent.atomic.AtomicReference;
  * <h3>Caching strategy</h3>
  * <ul>
  *   <li>An {@link AtomicReference} holds the latest parsed list — thread-safe and lock-free for reads.</li>
- *   <li>{@link PostConstruct} triggers an eager load on application startup.</li>
+ *   <li>An {@link ApplicationReadyEvent} listener triggers an async eager load after the application
+ *       context is fully started, so startup is never blocked by external network calls.</li>
  *   <li>{@link Scheduled} triggers a daily refresh at 07:00 AM (configurable via {@code nse.refresh-cron}).</li>
  * </ul>
  *
@@ -30,6 +34,12 @@ import java.util.concurrent.atomic.AtomicReference;
  * If the fetch or parse fails (e.g., NSE is down or returns a 403), the error is logged and
  * the cache retains its previous value so existing callers continue to receive stale-but-valid data.
  * On initial startup failure, an empty list is returned until the next scheduled refresh succeeds.
+ * </p>
+ *
+ * <h3>Concurrency guard</h3>
+ * <p>
+ * An {@link AtomicBoolean} ({@code isRefreshing}) ensures that if a scheduled trigger coincides
+ * with the startup warm-up (or any future admin trigger), only one refresh runs at a time.
  * </p>
  */
 @Slf4j
@@ -44,6 +54,12 @@ public class NseListedCompaniesService {
      * Initialised to an empty list so callers never receive {@code null}.
      */
     private final AtomicReference<List<ListedCompany>> cache = new AtomicReference<>(Collections.emptyList());
+
+    /**
+     * Guards against concurrent executions of {@link #refreshCache()}.
+     * If a refresh is already in progress, any subsequent trigger will skip instead of double-fetching.
+     */
+    private final AtomicBoolean isRefreshing = new AtomicBoolean(false);
 
     /**
      * Timestamp of the last successful cache refresh (for observability).
@@ -80,16 +96,21 @@ public class NseListedCompaniesService {
     // -------------------------------------------------------------------------
 
     /**
-     * Eagerly loads the company list on application startup.
+     * Triggers an asynchronous cache warm-up once the application context is fully started.
      * <p>
-     * Runs synchronously during context initialisation. If this fails,
-     * the application still starts with an empty cache.
+     * Using {@link ApplicationReadyEvent} instead of {@code @PostConstruct} ensures the
+     * application completes startup without blocking on external network calls.
+     * Tests that use {@code @SpringBootTest} with a mocked {@link NseHttpClient} are
+     * also unaffected by live NSE network access.
      * </p>
      */
-    @PostConstruct
-    public void loadOnStartup() {
-        log.info("NSE listed companies: performing initial cache load on startup.");
-        refreshCache();
+    @EventListener(ApplicationReadyEvent.class)
+    public void onApplicationReady() {
+        log.info("NSE listed companies: scheduling async cache warm-up after application startup.");
+        CompletableFuture.runAsync(() -> {
+            log.info("NSE listed companies: performing async initial cache load.");
+            refreshCache();
+        });
     }
 
     /**
@@ -115,9 +136,14 @@ public class NseListedCompaniesService {
      * Fetches the EQUITY_L.csv from NSE, parses it into {@link ListedCompany} beans,
      * and atomically replaces the cache.
      *
+     * <p>Protected by an {@link AtomicBoolean} so concurrent invocations skip gracefully.</p>
      * <p>Any exception is caught and logged; the existing cache value is preserved on failure.</p>
      */
-    private void refreshCache() {
+    void refreshCache() {
+        if (!isRefreshing.compareAndSet(false, true)) {
+            log.info("NSE cache refresh already in progress — skipping concurrent trigger.");
+            return;
+        }
         try {
             String rawCsv = nseHttpClient.fetchEquityCsv();
             if (rawCsv == null || rawCsv.isBlank()) {
@@ -133,6 +159,8 @@ public class NseListedCompaniesService {
 
         } catch (Exception ex) {
             log.error("Failed to refresh NSE listed companies cache. Retaining previous data. Cause: {}", ex.getMessage(), ex);
+        } finally {
+            isRefreshing.set(false);
         }
     }
 
