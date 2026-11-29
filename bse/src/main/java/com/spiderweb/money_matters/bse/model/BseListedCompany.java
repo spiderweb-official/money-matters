@@ -43,7 +43,7 @@ public class BseListedCompany {
      * Short trading ticker / scrip ID (e.g. {@code INFY}, {@code RELIANCE}).
      */
     @JsonProperty("scripId")
-    @JsonAlias({"Scrip_Name", "scrip_name", "Scrip_id", "scrip_id"})
+    @JsonAlias({"Scrip_Name", "scrip_name", "Scrip_id", "scrip_id", "SCRIP_ID"})
     @Schema(
             description = "BSE trading ticker symbol / scrip identifier.",
             example = "INFY"
@@ -54,7 +54,7 @@ public class BseListedCompany {
      * Full registered legal / company name (e.g. {@code INFOSYS LTD.}).
      */
     @JsonProperty("companyName")
-    @JsonAlias({"SCRIP_NAME", "scrip_name_full", "Issuer_Name"})
+    @JsonAlias({"SCRIP_NAME", "scrip_name_full", "Issuer_Name", "issuer_name"})
     @Schema(
             description = "Full registered company name.",
             example = "INFOSYS LTD.",
@@ -66,7 +66,7 @@ public class BseListedCompany {
      * BSE trading category group (e.g. {@code A}, {@code B}, {@code T}, {@code Z}, {@code X}).
      */
     @JsonProperty("group")
-    @JsonAlias({"Group", "group"})
+    @JsonAlias({"Group", "group", "GROUP"})
     @Schema(
             description = "BSE trading group classification.",
             example = "A",
@@ -78,7 +78,7 @@ public class BseListedCompany {
      * Nominal face value per share in Indian Rupees (INR).
      */
     @JsonProperty("faceValue")
-    @JsonAlias({"Face_Value", "face_value"})
+    @JsonAlias({"Face_Value", "face_value", "FACE_VALUE"})
     @Schema(
             description = "Nominal face (par) value per share in INR.",
             example = "5.00"
@@ -89,7 +89,7 @@ public class BseListedCompany {
      * 12-character International Securities Identification Number.
      */
     @JsonProperty("isinNumber")
-    @JsonAlias({"ISIN_NUMBER", "isin_number"})
+    @JsonAlias({"ISIN_NUMBER", "isin_number", "isinNumber"})
     @Schema(
             description = "ISIN (International Securities Identification Number) uniquely identifying the security.",
             example = "INE009A01021",
@@ -101,7 +101,7 @@ public class BseListedCompany {
      * Industry classification of the business.
      */
     @JsonProperty("industry")
-    @JsonAlias({"Industry", "industry"})
+    @JsonAlias({"Industry", "industry", "INDUSTRY"})
     @Schema(
             description = "Industry classification of the company.",
             example = "Computers - Software"
@@ -112,7 +112,7 @@ public class BseListedCompany {
      * Market segment instrument belongs to (e.g. {@code Equity}).
      */
     @JsonProperty("segment")
-    @JsonAlias({"Segment", "segment"})
+    @JsonAlias({"Segment", "segment", "SEGMENT"})
     @Schema(
             description = "Market segment of the security.",
             example = "Equity"
@@ -123,7 +123,7 @@ public class BseListedCompany {
      * Listing status of the security (e.g. {@code Active}).
      */
     @JsonProperty("status")
-    @JsonAlias({"Status", "status"})
+    @JsonAlias({"Status", "status", "STATUS"})
     @Schema(
             description = "Listing status on the exchange.",
             example = "Active"

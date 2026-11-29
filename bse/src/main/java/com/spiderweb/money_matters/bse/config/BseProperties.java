@@ -32,7 +32,7 @@ public class BseProperties {
     /**
      * Browser User-Agent string sent with BSE requests to avoid CDN blocks.
      */
-    private String userAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36";
+    private String userAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
 
     /**
      * Cron expression for scheduled daily cache refresh (default: every day at 07:15 AM IST).

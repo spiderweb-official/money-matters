@@ -14,11 +14,10 @@ import java.util.stream.Collectors;
 /**
  * Low-level HTTP client responsible for fetching equity scrip data from BSE India API.
  *
- * <h3>Two-step request</h3>
  * <p>
- * BSE India API endpoints are protected by Akamai CDN. Calls typically require:
- * 1. A session warm-up request to the BSE homepage ({@code https://www.bseindia.com/}) to acquire session cookies.
- * 2. An API GET request carrying the session cookies, {@code Referer: https://www.bseindia.com/}, and {@code Origin: https://www.bseindia.com}.
+ * BSE India API endpoints are protected by Akamai CDN. The client uses Conscrypt (BoringSSL)
+ * to align the TLS ClientHello fingerprint with Chromium and passes mandatory browser headers
+ * ({@code Origin}, {@code Referer}, {@code sec-ch-ua}, {@code Accept-Language}) to prevent HTTP 403 blocks.
  * </p>
  */
 @Slf4j
@@ -38,13 +37,13 @@ public class BseHttpClient {
      * Fetches the raw JSON list of active equities from BSE India API.
      * Tries direct fetch first; on failure, performs a warm-up handshake and retries with cookies.
      *
-     * @return raw JSON string from BSE API.
+     * @return raw JSON string from BSE API, or {@code null} if fetch fails.
      */
     public String fetchScripDataJson() {
         log.info("Fetching BSE scrip data from: {}", properties.getApiUrl());
         try {
             String json = downloadJson(null);
-            if (json != null && !json.isBlank() && !json.contains("<HTML>")) {
+            if (isValidJsonResponse(json)) {
                 log.info("Successfully fetched BSE scrip data directly.");
                 return json;
             }
@@ -52,16 +51,33 @@ public class BseHttpClient {
             log.warn("Direct BSE API fetch failed: {}. Attempting session warm-up fallback...", ex.getMessage());
         }
 
-        log.info("Warming up BSE session via homepage: {}", properties.getBaseUrl());
-        String cookieHeader = warmUpAndGetCookies();
+        try {
+            log.info("Warming up BSE session via homepage: {}", properties.getBaseUrl());
+            String cookieHeader = warmUpAndGetCookies();
 
-        log.info("Fetching BSE scrip data with cookies from: {}", properties.getApiUrl());
-        return downloadJson(cookieHeader);
+            log.info("Fetching BSE scrip data with cookies from: {}", properties.getApiUrl());
+            String json = downloadJson(cookieHeader);
+            if (isValidJsonResponse(json)) {
+                log.info("Successfully fetched BSE scrip data via warm-up fallback.");
+                return json;
+            }
+        } catch (Exception ex) {
+            log.error("BSE fallback fetch also failed: {}", ex.getMessage(), ex);
+        }
+
+        return null;
     }
 
     // -------------------------------------------------------------------------
     // Private helpers
     // -------------------------------------------------------------------------
+
+    private boolean isValidJsonResponse(String response) {
+        return response != null && !response.isBlank()
+                && !response.contains("<HTML>")
+                && !response.contains("<html")
+                && !response.contains("Access Denied");
+    }
 
     private String warmUpAndGetCookies() {
         try {
@@ -99,6 +115,9 @@ public class BseHttpClient {
                 .header(HttpHeaders.ACCEPT_LANGUAGE, "en-US,en;q=0.9")
                 .header(HttpHeaders.REFERER, properties.getBaseUrl() + "/")
                 .header(HttpHeaders.ORIGIN, properties.getBaseUrl())
+                .header("sec-ch-ua", "\"Chromium\";v=\"124\", \"Google Chrome\";v=\"124\", \"Not-A.Brand\";v=\"99\"")
+                .header("sec-ch-ua-mobile", "?0")
+                .header("sec-ch-ua-platform", "\"Windows\"")
                 .header("Sec-Fetch-Site", "same-site")
                 .header("Sec-Fetch-Mode", "cors")
                 .header("Sec-Fetch-Dest", "empty");
