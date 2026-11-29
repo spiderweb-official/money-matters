@@ -54,12 +54,14 @@ public class OpenApiConfig {
                                 | Module | Description |
                                 |--------|-------------|
                                 | **NSE** | National Stock Exchange of India — listed equity data |
+                                | **BSE** | Bombay Stock Exchange — listed equity data |
 
                                 ### Data Sources
                                 - NSE listed companies: `EQUITY_L.csv` from [nsearchives.nseindia.com](https://nsearchives.nseindia.com)
+                                - BSE listed companies: `ListofScripData` from [api.bseindia.com](https://api.bseindia.com)
 
                                 ### Notes
-                                - All market data is refreshed daily at **07:00 AM IST**.
+                                - All market data is refreshed daily at **07:00 AM IST** (NSE) and **07:15 AM IST** (BSE).
                                 - Timestamps are returned in **ISO-8601 UTC** format.
                                 """)
                         .version("0.0.1-SNAPSHOT")

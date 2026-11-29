@@ -31,7 +31,7 @@ money-matters/
 |---|---|---|
 | **`application`** | Primary Spring Boot runner; packages executable fat JAR and hosts central configuration | [Application Guide](application/README.md) |
 | **`nse`** | Ingests listed equity data from NSE archives, caches in memory, and exposes REST endpoints | [NSE Guide](nse/README.md) · [API Docs](nse/docs/API.md) |
-| **`bse`** | Integration module for Bombay Stock Exchange data | [BSE Guide](bse/README.md) |
+| **`bse`** | Ingests active equity listings from BSE India API, caches in memory, and exposes REST endpoints | [BSE Guide](bse/README.md) · [API Docs](bse/docs/API.md) |
 
 ---
 
@@ -81,10 +81,12 @@ When the application is running, Swagger UI and OpenAPI specifications are avail
 - **Swagger UI**: [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html)
 - **All APIs OpenAPI Spec**: [http://localhost:8080/v3/api-docs](http://localhost:8080/v3/api-docs)
 - **NSE Module OpenAPI Spec**: [http://localhost:8080/v3/api-docs/nse](http://localhost:8080/v3/api-docs/nse)
+- **BSE Module OpenAPI Spec**: [http://localhost:8080/v3/api-docs/bse](http://localhost:8080/v3/api-docs/bse)
 
 ### Module-Level API Documentation
 
 - **NSE API Spec**: [`nse/docs/API.md`](nse/docs/API.md)
+- **BSE API Spec**: [`bse/docs/API.md`](bse/docs/API.md)
 
 ---
 
